@@ -7,7 +7,7 @@ help:
 	@echo "=== COMMANDS ============================================================================"
 	@echo
 	@echo "make help             - Show this message"
-	@echo "make up               - Deploy the hub stack and a spoke stack per account (deploy machine)"
+	@echo "make up               - Deploy or update the hub stack and a spoke stack per account (deploy machine)"
 	@echo "make down             - Empty the bucket and delete all stacks (deploy machine)"
 	@echo "make config           - Pull the private config repo and copy its files in (controller)"
 	@echo "make run-windows      - Run the Windows fetch playbook; extra options in ARGS (controller)"

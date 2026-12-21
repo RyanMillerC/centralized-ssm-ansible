@@ -15,6 +15,8 @@ Commands run through `make`, so install it first (Git Bash on Windows doesn't in
    cp env.example .env   # fill it in
    make up
    ```
+   To update existing stacks, run `make up` again; no `make down` needed. Changing the controller's
+   AMI, subnet or key pair in `.env` replaces the instance, so bootstrap it again (step 2).
 2. Log in to the controller (stack output `ControllerInstanceId`) and bootstrap it as root.
    This installs git, ansible-core, boto3, the Session Manager plugin and the collections,
    and creates the `ansible` user (no sudo):
