@@ -1,0 +1,13 @@
+- hosts: windows
+  gather_facts: false
+  vars:
+    checklist_path: C:\Windows\Temp\compliance-checklist.txt
+  tasks:
+    - name: Generate the compliance checklist (stub - writes a random string)
+      ansible.windows.win_shell: Set-Content -Path '{{ checklist_path }}' -Value ([guid]::NewGuid())
+
+    - name: Copy the checklist to the controller
+      ansible.builtin.fetch:
+        src: "{{ checklist_path }}"
+        dest: "{{ playbook_dir }}/../fetched/{{ inventory_hostname }}-checklist.txt"
+        flat: true

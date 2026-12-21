@@ -1,7 +1,7 @@
-# Extra ansible-playbook options for make run, e.g. ARGS="-v --limit spoke_account_a"
+# Extra ansible-playbook options for make run-*, e.g. ARGS="-v --limit spoke_account_a"
 ARGS ?=
 
-.PHONY: help up down config run
+.PHONY: help up down config run-windows run-rhel
 
 help:
 	@echo "=== COMMANDS ============================================================================"
@@ -10,7 +10,8 @@ help:
 	@echo "make up               - Deploy the hub stack and a spoke stack per account (deploy machine)"
 	@echo "make down             - Empty the bucket and delete all stacks (deploy machine)"
 	@echo "make config           - Pull the private config repo and copy its files in (controller)"
-	@echo "make run              - Run the fetch playbook; extra options in ARGS (controller)"
+	@echo "make run-windows      - Run the Windows fetch playbook; extra options in ARGS (controller)"
+	@echo "make run-rhel         - Run the RHEL fetch playbook; extra options in ARGS (controller)"
 	@echo
 	@echo "========================================================================================="
 
@@ -23,5 +24,8 @@ down:
 config:
 	scripts/setup-config.sh
 
-run:
-	scripts/run.sh ${ARGS}
+run-windows:
+	scripts/run.sh windows ${ARGS}
+
+run-rhel:
+	scripts/run.sh rhel ${ARGS}

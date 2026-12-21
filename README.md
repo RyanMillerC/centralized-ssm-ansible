@@ -1,6 +1,6 @@
 # centralized-ssm-ansible
 
-Generate a compliance checklist on Windows EC2 instances and copy it back over `aws_ssm`,
+Generate a compliance checklist on Windows and RHEL EC2 instances and copy it back over `aws_ssm`,
 through a central S3 bucket. The checklist step is a stub that writes a random string.
 
 All environment values live in gitignored files: `.env` (from `env.example`), `inventory.yml`
@@ -32,7 +32,8 @@ Commands run through `make`, so install it first (Git Bash on Windows doesn't in
    make config
    ```
    Without one, copy `.env` over and `cp inventory.example.yml inventory.yml`, then replace
-   the stub values: one group per spoke, with its profile and instance IDs.
+   the stub values: one group per spoke, with its profile and instance IDs, then list each
+   instance under `windows` or `rhel` too. RHEL targets need Python 3.9+ and `curl`.
 3. As `ansible`, put a profile per spoke in `~/.aws/config`, or in the repo's `aws.config`
    with `AWS_CONFIG_FILE` set in `.env` (see `env.example`):
    ```
@@ -45,6 +46,7 @@ Commands run through `make`, so install it first (Git Bash on Windows doesn't in
    ```
 4. Run it as `ansible`. It writes `fetched/<instance-id>-checklist.txt`:
    ```
-   make run   # loads .env; extra args: make run ARGS="-v --limit spoke_account_a"
+   make run-windows   # loads .env; extra args: make run-windows ARGS="-v --limit spoke_account_a"
+   make run-rhel
    ```
 5. Tear down from the step 1 machine with `make down`. Run it after a failed `up` too.
