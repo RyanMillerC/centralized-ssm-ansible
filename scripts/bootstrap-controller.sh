@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Prepare a RHEL 9 controller: git, vim and Python from dnf, ansible-core and boto3 in a
+# Prepare a RHEL 9 controller: git, make, vim and Python from dnf, ansible-core and boto3 in a
 # venv, the Session Manager plugin, the Ansible collections and an unprivileged
 # ansible user to run them. Run as root, before the repo is cloned.
 set -euo pipefail
@@ -26,7 +26,7 @@ fi
 # --- Ansible ---
 # RHEL 9's ansible-core (2.14) is too old for amazon.aws 12 and ships no boto3,
 # so run current ansible-core from a venv instead.
-dnf install -y git python3.12 vim  # git also applies the amazon.aws patch
+dnf install -y git make python3.12 vim  # git also applies the amazon.aws patch
 python3.12 -m venv /opt/ansible
 /opt/ansible/bin/pip install ansible-core boto3
 # Not /usr/local/bin: sudo's secure_path leaves it off PATH for `sudo -iu ansible`.

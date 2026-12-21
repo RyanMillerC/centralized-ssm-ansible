@@ -1,4 +1,4 @@
-# One group per spoke account. Replace the CHANGE-ME values.
+# cp inventory.example.yml inventory.yml (gitignored). One group per spoke account. Replace the CHANGE-ME values.
 all:
   vars:
     ansible_connection: amazon.aws.aws_ssm

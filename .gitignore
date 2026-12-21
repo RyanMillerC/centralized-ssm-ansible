@@ -1,3 +1,4 @@
 fetched/
 .env
 aws.config
+inventory.yml

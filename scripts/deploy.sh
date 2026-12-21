@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Stand up or tear down the POC stacks: ./deploy.sh up|down
+# Stand up or tear down the POC stacks: scripts/deploy.sh up|down (or make up / make down)
 # Settings come from the environment or an optional .env (see env.example).
 set -euo pipefail
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."
 # tr -d '\r' throughout: a Windows-edited .env and Windows aws.exe output end lines with CRLF
 if [ -f .env ]; then set -a; eval "$(tr -d '\r' < .env)"; set +a; fi
 
