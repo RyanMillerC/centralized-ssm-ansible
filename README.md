@@ -1,4 +1,4 @@
-# ansible-ssm-fetch-poc
+# centralized-ssm-ansible
 
 Generate a compliance checklist on Windows EC2 instances and copy it back over `aws_ssm`,
 through a central S3 bucket. The checklist step is a stub that writes a random string.
@@ -10,7 +10,7 @@ All environment values live in two files: `.env` (gitignored, from `env.example`
 1. On a machine with the AWS CLI and admin profiles for the hub and each spoke account,
    deploy the hub stack (bucket, controller role and instance) and one spoke role per account:
    ```
-   git clone https://github.com/RyanMillerC/ansible-ssm-fetch-poc.git && cd ansible-ssm-fetch-poc
+   git clone https://github.com/RyanMillerC/centralized-ssm-ansible.git && cd centralized-ssm-ansible
    cp env.example .env   # fill it in
    ./deploy.sh up
    ```
@@ -18,12 +18,12 @@ All environment values live in two files: `.env` (gitignored, from `env.example`
    This installs git, ansible-core, boto3, the Session Manager plugin and the collections,
    and creates the `ansible` user (no sudo):
    ```
-   curl -fsSLo /root/bootstrap-controller.sh https://raw.githubusercontent.com/RyanMillerC/ansible-ssm-fetch-poc/main/bootstrap-controller.sh && bash /root/bootstrap-controller.sh
+   curl -fsSLo /root/bootstrap-controller.sh https://raw.githubusercontent.com/RyanMillerC/centralized-ssm-ansible/main/bootstrap-controller.sh && bash /root/bootstrap-controller.sh
    ```
    Switch to that user and clone the repo:
    ```
    sudo su -l ansible
-   git clone https://github.com/RyanMillerC/ansible-ssm-fetch-poc.git && cd ansible-ssm-fetch-poc
+   git clone https://github.com/RyanMillerC/centralized-ssm-ansible.git && cd centralized-ssm-ansible
    ```
    Copy `.env` over and replace the stub values in `inventory.yml`: one group per spoke,
    with its profile and instance IDs.
