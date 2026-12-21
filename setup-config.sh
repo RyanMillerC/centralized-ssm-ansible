@@ -2,7 +2,7 @@
 # Pull the private config repo and copy its files into this checkout on the controller.
 set -euo pipefail
 
-CONFIG_REPO_URL="git@gitlab.example.com:CHANGE-ME/ansible-ssm-config.git"
+CONFIG_REPO_URL="https://gitlab.example.com/CHANGE-ME/ansible-ssm-config.git"
 CONFIG_DIR=~/ansible-ssm-config
 REPO_DIR=~/centralized-ssm-ansible
 
