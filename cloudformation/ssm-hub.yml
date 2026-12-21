@@ -27,6 +27,11 @@ Resources:
     Type: AWS::S3::Bucket
     Properties:
       BucketName: !Ref BucketName
+      LifecycleConfiguration:
+        Rules:
+          - Id: expire-transfers
+            Status: Enabled
+            ExpirationInDays: 1  # transfer scratch space: clears objects the plugin leaves behind on failure
 
   BucketPolicy:
     Type: AWS::S3::BucketPolicy
