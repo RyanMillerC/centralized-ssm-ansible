@@ -5,7 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 if [ -f .env ]; then set -a; . ./.env; set +a; fi
 
-for name in AWS_REGION ORG_ID BUCKET_NAME SPOKE_PROFILES; do
+for name in AWS_REGION ORG_ID BUCKET_NAME SPOKE_PROFILES CONTROLLER_AMI_ID CONTROLLER_SUBNET_ID CONTROLLER_SG_ID CONTROLLER_KEY_NAME; do
   : "${!name:?set $name (see env.example)}"
 done
 HUB_STACK=${HUB_STACK:-ssm-hub}
@@ -24,7 +24,12 @@ up() {
     --no-fail-on-empty-changeset \
     --parameter-overrides \
       OrgId="$ORG_ID" \
-      BucketName="$BUCKET_NAME"
+      BucketName="$BUCKET_NAME" \
+      ControllerAmiId="$CONTROLLER_AMI_ID" \
+      ControllerSubnetId="$CONTROLLER_SUBNET_ID" \
+      ControllerSecurityGroupId="$CONTROLLER_SG_ID" \
+      ControllerKeyName="$CONTROLLER_KEY_NAME" \
+      ${CONTROLLER_INSTANCE_TYPE:+ControllerInstanceType="$CONTROLLER_INSTANCE_TYPE"}
 
   local controller_arn
   controller_arn=$(hub cloudformation describe-stacks \

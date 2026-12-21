@@ -8,26 +8,26 @@ All environment values live in two files: `.env` (gitignored, from `env.example`
 
 ## Steps
 1. On a machine with the AWS CLI and admin profiles for the hub and each spoke account,
-   deploy the hub stack and one spoke role per account:
+   deploy the hub stack (bucket, controller role and instance) and one spoke role per account:
    ```
    git clone https://github.com/RyanMillerC/ansible-ssm-fetch-poc.git && cd ansible-ssm-fetch-poc
    cp env.example .env   # fill it in
    ./deploy.sh up
    ```
-2. Launch the controller in the hub account with the `SsmHubController` instance profile.
-3. Copy `bootstrap-controller.sh` to the controller and run it as root. It installs git,
+2. Log in to the controller (stack output `ControllerInstanceId`), copy
+   `bootstrap-controller.sh` over and run it as root. It installs git,
    ansible-core, boto3, the Session Manager plugin and the collections, and creates the
    `ansible` user (no sudo). As that user (`sudo -iu ansible`), clone the
    repo, copy `.env` over and replace the stub values in `inventory/hosts.yml`: one group per spoke, with its
    profile and instance IDs.
-4. As `ansible`, add a profile per spoke to `~/.aws/config`:
+3. As `ansible`, add a profile per spoke to `~/.aws/config`:
    ```
    [profile spoke_account_a]
    role_arn = arn:aws:iam::<account-id>:role/SsmSpokeAccess
    credential_source = Ec2InstanceMetadata
    ```
-5. Run it as `ansible`. It writes `fetched/<instance-id>-checklist.txt`:
+4. Run it as `ansible`. It writes `fetched/<instance-id>-checklist.txt`:
    ```
    ./run.sh   # loads .env; extra args go to ansible-playbook
    ```
-6. Tear down from the step 1 machine with `./deploy.sh down`. Run it after a failed `up` too.
+5. Tear down from the step 1 machine with `./deploy.sh down`. Run it after a failed `up` too.

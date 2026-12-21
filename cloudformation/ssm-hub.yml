@@ -7,6 +7,17 @@ Parameters:
     Description: AWS Organizations ID, e.g. o-abc123def4
   BucketName:
     Type: String
+  ControllerAmiId:
+    Type: AWS::EC2::Image::Id
+  ControllerInstanceType:
+    Type: String
+    Default: t3.medium
+  ControllerSubnetId:
+    Type: AWS::EC2::Subnet::Id  # the subnet sets the VPC
+  ControllerSecurityGroupId:
+    Type: AWS::EC2::SecurityGroup::Id
+  ControllerKeyName:
+    Type: AWS::EC2::KeyPair::KeyName
 
 Resources:
   Bucket:
@@ -58,10 +69,25 @@ Resources:
       InstanceProfileName: SsmHubController
       Roles: [!Ref ControllerRole]
 
+  # No UserData: run bootstrap-controller.sh by hand on first login.
+  Controller:
+    Type: AWS::EC2::Instance
+    Properties:
+      ImageId: !Ref ControllerAmiId
+      InstanceType: !Ref ControllerInstanceType
+      SubnetId: !Ref ControllerSubnetId
+      SecurityGroupIds: [!Ref ControllerSecurityGroupId]
+      IamInstanceProfile: !Ref ControllerInstanceProfile
+      KeyName: !Ref ControllerKeyName
+      MetadataOptions:
+        HttpTokens: required  # IMDSv2 only
+      Tags:
+        - Key: Name
+          Value: ssm-hub-controller
+
 Outputs:
   ControllerRoleArn:
     Description: Pass this as ControllerPrincipalArn in ssm-spoke.yml
     Value: !GetAtt ControllerRole.Arn
-  ControllerInstanceProfile:
-    Description: Attach this to the EC2 controller
-    Value: !Ref ControllerInstanceProfile
+  ControllerInstanceId:
+    Value: !Ref Controller
