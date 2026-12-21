@@ -1,0 +1,20 @@
+# One group per spoke account. Replace the CHANGE-ME values.
+all:
+  vars:
+    ansible_connection: amazon.aws.aws_ssm
+    ansible_shell_type: powershell  # Windows targets
+    ansible_aws_ssm_region: "{{ lookup('env', 'AWS_REGION') }}"  # from .env
+    ansible_aws_ssm_bucket_name: "{{ lookup('env', 'BUCKET_NAME') }}"  # from .env
+    ansible_aws_ssm_bucket_sse_mode: AES256  # SSE-S3 encryption for transfer objects
+  children:
+    spoke_account_a:
+      vars:
+        ansible_aws_ssm_profile: spoke_account_a  # AWS profile that assumes this spoke's role
+      hosts:
+        i-0123456789abcdef0:  # CHANGE-ME: instance ID
+
+    spoke_account_b:
+      vars:
+        ansible_aws_ssm_profile: spoke_account_b
+      hosts:
+        i-0fedcba9876543210:  # CHANGE-ME: instance ID

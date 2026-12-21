@@ -4,7 +4,7 @@ Generate a compliance checklist on Windows EC2 instances and copy it back over `
 through a central S3 bucket. The checklist step is a stub that writes a random string.
 
 All environment values live in two files: `.env` (gitignored, from `env.example`) and
-`inventory/hosts.yml` (stub values to replace). Nothing else needs editing.
+`inventory.yml` (stub values to replace). Nothing else needs editing.
 
 ## Steps
 1. On a machine with the AWS CLI and admin profiles for the hub and each spoke account,
@@ -14,12 +14,19 @@ All environment values live in two files: `.env` (gitignored, from `env.example`
    cp env.example .env   # fill it in
    ./deploy.sh up
    ```
-2. Log in to the controller (stack output `ControllerInstanceId`), copy
-   `bootstrap-controller.sh` over and run it as root. It installs git,
-   ansible-core, boto3, the Session Manager plugin and the collections, and creates the
-   `ansible` user (no sudo). As that user (`sudo -iu ansible`), clone the
-   repo, copy `.env` over and replace the stub values in `inventory/hosts.yml`: one group per spoke, with its
-   profile and instance IDs.
+2. Log in to the controller (stack output `ControllerInstanceId`) and bootstrap it as root.
+   This installs git, ansible-core, boto3, the Session Manager plugin and the collections,
+   and creates the `ansible` user (no sudo):
+   ```
+   curl -fsSLo /root/bootstrap-controller.sh https://raw.githubusercontent.com/RyanMillerC/ansible-ssm-fetch-poc/main/bootstrap-controller.sh && bash /root/bootstrap-controller.sh
+   ```
+   Switch to that user and clone the repo:
+   ```
+   sudo su -l ansible
+   git clone https://github.com/RyanMillerC/ansible-ssm-fetch-poc.git && cd ansible-ssm-fetch-poc
+   ```
+   Copy `.env` over and replace the stub values in `inventory.yml`: one group per spoke,
+   with its profile and instance IDs.
 3. As `ansible`, add a profile per spoke to `~/.aws/config`:
    ```
    [profile spoke_account_a]
