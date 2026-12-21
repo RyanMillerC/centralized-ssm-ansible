@@ -16,6 +16,8 @@ aws_as() { local profile=$1; shift; aws ${profile:+--profile "$profile"} --regio
 hub() { aws_as "${HUB_PROFILE:-}" "$@"; }
 
 up() {
+  local hub_tags=()
+  IFS=, read -ra hub_tags <<< "${HUB_TAGS:-}"  # comma-separated, so values may hold spaces but not commas
   echo "Deploying hub stack $HUB_STACK (${HUB_PROFILE:-default profile})"
   hub cloudformation deploy \
     --stack-name "$HUB_STACK" \
@@ -31,7 +33,7 @@ up() {
       ControllerKeyName="$CONTROLLER_KEY_NAME" \
       ${CONTROLLER_INSTANCE_TYPE:+ControllerInstanceType="$CONTROLLER_INSTANCE_TYPE"} \
       ${CONTROLLER_NAME:+ControllerName="$CONTROLLER_NAME"} \
-    ${HUB_TAGS:+--tags $HUB_TAGS}  # shortcut: split on spaces, so tag values can't contain spaces
+    ${hub_tags[0]:+--tags "${hub_tags[@]}"}
 
   local controller_arn
   controller_arn=$(hub cloudformation describe-stacks \
