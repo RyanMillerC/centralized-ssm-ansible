@@ -20,7 +20,7 @@ Parameters:
     Type: AWS::EC2::KeyPair::KeyName
   ControllerName:
     Type: String
-    Default: ssm-hub-controller
+    Default: centralized-ssm-hub-controller
 
 Resources:
   Bucket:
@@ -48,12 +48,12 @@ Resources:
               StringEquals:
                 aws:PrincipalOrgID: !Ref OrgId
               ArnLike:
-                aws:PrincipalArn: !Sub 'arn:${AWS::Partition}:iam::*:role/SsmSpokeAccess'
+                aws:PrincipalArn: !Sub 'arn:${AWS::Partition}:iam::*:role/CentralizedSSMSpokeAccess'
 
   ControllerRole:
     Type: AWS::IAM::Role
     Properties:
-      RoleName: SsmHubController
+      RoleName: CentralizedSSMHubController
       Description: Used for SSM connections from the hub account to spoke accounts.
       AssumeRolePolicyDocument:
         Version: '2012-10-17'
@@ -63,18 +63,18 @@ Resources:
               Service: ec2.amazonaws.com
             Action: sts:AssumeRole
       Policies:
-        - PolicyName: SsmHubAssumeSpoke
+        - PolicyName: CentralizedSSMHubAssumeSpoke
           PolicyDocument:
             Version: '2012-10-17'
             Statement:
               - Effect: Allow
                 Action: sts:AssumeRole
-                Resource: !Sub 'arn:${AWS::Partition}:iam::*:role/SsmSpokeAccess'
+                Resource: !Sub 'arn:${AWS::Partition}:iam::*:role/CentralizedSSMSpokeAccess'
 
   ControllerInstanceProfile:
     Type: AWS::IAM::InstanceProfile
     Properties:
-      InstanceProfileName: SsmHubController
+      InstanceProfileName: CentralizedSSMHubController
       Roles: [!Ref ControllerRole]
 
   # No UserData: run bootstrap-controller.sh by hand on first login.

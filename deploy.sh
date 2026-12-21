@@ -9,8 +9,8 @@ if [ -f .env ]; then set -a; eval "$(tr -d '\r' < .env)"; set +a; fi
 for name in AWS_REGION ORG_ID BUCKET_NAME SPOKE_PROFILES CONTROLLER_AMI_ID CONTROLLER_SUBNET_ID CONTROLLER_SG_ID CONTROLLER_KEY_NAME; do
   : "${!name:?set $name (see env.example)}"
 done
-HUB_STACK=${HUB_STACK:-ssm-hub}
-SPOKE_STACK=${SPOKE_STACK:-ssm-spoke}
+HUB_STACK=${HUB_STACK:-centralized-ssm-hub}
+SPOKE_STACK=${SPOKE_STACK:-centralized-ssm-spoke}
 
 # aws_as <profile or empty> <aws args...>
 aws_as() { local profile=$1; shift; aws ${profile:+--profile "$profile"} --region "$AWS_REGION" "$@"; }
