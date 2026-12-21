@@ -30,7 +30,10 @@ All environment values live in two files: `.env` (gitignored, from `env.example`
 3. As `ansible`, add a profile per spoke to `~/.aws/config`:
    ```
    [profile spoke_account_a]
-   role_arn = arn:aws:iam::<account-id>:role/CentralizedSSMSpokeAccess
+   # GovCloud
+   role_arn = arn:aws-us-gov:iam::<account-id>:role/CentralizedSSMSpokeAccess
+   # Commercial
+   # role_arn = arn:aws:iam::<account-id>:role/CentralizedSSMSpokeAccess
    credential_source = Ec2InstanceMetadata
    ```
 4. Run it as `ansible`. It writes `fetched/<instance-id>-checklist.txt`:
