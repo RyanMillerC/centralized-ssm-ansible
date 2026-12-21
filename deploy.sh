@@ -3,7 +3,8 @@
 # Settings come from the environment or an optional .env (see env.example).
 set -euo pipefail
 cd "$(dirname "$0")"
-if [ -f .env ]; then set -a; . ./.env; set +a; fi
+# tr -d '\r' throughout: a Windows-edited .env and Windows aws.exe output end lines with CRLF
+if [ -f .env ]; then set -a; eval "$(tr -d '\r' < .env)"; set +a; fi
 
 for name in AWS_REGION ORG_ID BUCKET_NAME SPOKE_PROFILES CONTROLLER_AMI_ID CONTROLLER_SUBNET_ID CONTROLLER_SG_ID CONTROLLER_KEY_NAME; do
   : "${!name:?set $name (see env.example)}"
@@ -39,7 +40,7 @@ up() {
   controller_arn=$(hub cloudformation describe-stacks \
     --stack-name "$HUB_STACK" \
     --query "Stacks[0].Outputs[?OutputKey=='ControllerRoleArn'].OutputValue" \
-    --output text)
+    --output text | tr -d '\r')
 
   for profile in $SPOKE_PROFILES; do
     echo "Deploying spoke stack $SPOKE_STACK ($profile)"
@@ -66,7 +67,7 @@ down() {
   # Only empty it when this stack created it: after a failed up caused by a name clash,
   # the bucket belongs to someone else (and the failed stack still exists).
   bucket_status=$(hub cloudformation describe-stack-resource --stack-name "$HUB_STACK" \
-    --logical-resource-id Bucket --query StackResourceDetail.ResourceStatus --output text 2>/dev/null || true)
+    --logical-resource-id Bucket --query StackResourceDetail.ResourceStatus --output text 2>/dev/null | tr -d '\r' || true)
   if [[ $bucket_status == CREATE_COMPLETE || $bucket_status == UPDATE_COMPLETE ]]; then
     echo "Emptying bucket $BUCKET_NAME"
     hub s3 rm "s3://$BUCKET_NAME" --recursive
