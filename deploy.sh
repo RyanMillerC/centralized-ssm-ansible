@@ -29,7 +29,9 @@ up() {
       ControllerSubnetId="$CONTROLLER_SUBNET_ID" \
       ControllerSecurityGroupId="$CONTROLLER_SG_ID" \
       ControllerKeyName="$CONTROLLER_KEY_NAME" \
-      ${CONTROLLER_INSTANCE_TYPE:+ControllerInstanceType="$CONTROLLER_INSTANCE_TYPE"}
+      ${CONTROLLER_INSTANCE_TYPE:+ControllerInstanceType="$CONTROLLER_INSTANCE_TYPE"} \
+      ${CONTROLLER_NAME:+ControllerName="$CONTROLLER_NAME"} \
+    ${HUB_TAGS:+--tags $HUB_TAGS}  # shortcut: split on spaces, so tag values can't contain spaces
 
   local controller_arn
   controller_arn=$(hub cloudformation describe-stacks \

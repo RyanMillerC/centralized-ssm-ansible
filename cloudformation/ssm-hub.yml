@@ -18,6 +18,9 @@ Parameters:
     Type: AWS::EC2::SecurityGroup::Id
   ControllerKeyName:
     Type: AWS::EC2::KeyPair::KeyName
+  ControllerName:
+    Type: String
+    Default: ssm-hub-controller
 
 Resources:
   Bucket:
@@ -81,9 +84,10 @@ Resources:
       KeyName: !Ref ControllerKeyName
       MetadataOptions:
         HttpTokens: required  # IMDSv2 only
+      PropagateTagsToVolumeOnCreation: true
       Tags:
         - Key: Name
-          Value: ssm-hub-controller
+          Value: !Ref ControllerName
 
 Outputs:
   ControllerRoleArn:
