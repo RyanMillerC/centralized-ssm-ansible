@@ -3,8 +3,8 @@
 Generate a compliance checklist on Windows and RHEL EC2 instances and copy it back over `aws_ssm`,
 through a central S3 bucket. The checklist step is a stub that writes a random string.
 
-All environment values live in gitignored files: `.env` (from `env.example`), `inventory.yml`
-(from `inventory.example.yml`) and, on the controller, the AWS profiles. Nothing else needs editing.
+All environment values live in two gitignored files: `.env` (from `env.example`) and `accounts.txt`,
+the list of AWS accounts. The controller's AWS profiles and inventory are generated from them.
 Commands run through `make`, so install it first (Git Bash on Windows doesn't include it).
 
 ## Steps
@@ -28,27 +28,25 @@ Commands run through `make`, so install it first (Git Bash on Windows doesn't in
    sudo su -l ansible
    git clone https://github.com/RyanMillerC/centralized-ssm-ansible.git && cd centralized-ssm-ansible
    ```
-   Pull `.env`, `inventory.yml` and `aws.config` from your private config repo
-   (set `CONFIG_REPO_URL` in `scripts/setup-config.sh` first):
+3. In the management account (CloudShell works), list the organization's accounts:
+   ```
+   aws organizations list-accounts --query "Accounts[?State=='ACTIVE'].[Name,Id]" --output text > accounts.txt
+   ```
+   Save it in your private config repo next to `.env`. In `.env`, set `EXCLUDE_ACCOUNTS` to every
+   account without the spoke role. Rerun this when accounts are added.
+4. As `ansible`, set `CONFIG_REPO_URL` in `scripts/setup-config.sh`, then pull both files and generate
+   the AWS profiles and inventory:
    ```
    make config
    ```
-   Without one, copy `.env` over and `cp inventory.example.yml inventory.yml`, then replace
-   the stub values: one group per spoke, with its profile and instance IDs, then list each
-   instance under `windows` or `rhel` too. RHEL targets need Python 3.9+ and `curl`.
-3. As `ansible`, put a profile per spoke in `~/.aws/config`, or in the repo's `aws.config`
-   with `AWS_CONFIG_FILE` set in `.env` (see `env.example`):
-   ```
-   [profile spoke_account_a]
-   # GovCloud
-   role_arn = arn:aws-us-gov:iam::<account-id>:role/CentralizedSSMSpokeAccess
-   # Commercial
-   # role_arn = arn:aws:iam::<account-id>:role/CentralizedSSMSpokeAccess
-   credential_source = Ec2InstanceMetadata
-   ```
-4. Run it as `ansible`. It writes `fetched/<instance-id>-checklist.txt`:
+   Without a config repo, copy both files into this checkout and run `make inventory`.
+   Running instances are found at run time and grouped into `windows` or `rhel`. RHEL is recognized
+   only on AMIs billed through AWS; bring-your-own-subscription hosts are skipped for now.
+   RHEL targets need Python 3.9+ and `curl`.
+5. Run it as `ansible`. It writes `fetched/<instance-id>-checklist.txt`:
    ```
    make run-windows   # loads .env; extra args: make run-windows ARGS="-v --limit spoke_account_a"
    make run-rhel
    ```
-5. Tear down from the step 1 machine with `make down`. Run it after a failed `up` too.
+   To see which hosts it would target, without connecting: `make run-rhel ARGS=--list-hosts`.
+6. Tear down from the step 1 machine with `make down`. Run it after a failed `up` too.

@@ -2,3 +2,5 @@ fetched/
 .env
 aws.config
 inventory.yml
+accounts.txt
+inventory/*.aws_ec2.yml

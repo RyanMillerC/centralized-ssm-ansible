@@ -1,0 +1,25 @@
+# From templates/spoke.aws_ec2.yml: edit that, not the generated copies in inventory/.
+# generate-inventory.sh makes one per spoke, because the plugin takes one AWS profile per file.
+plugin: amazon.aws.aws_ec2
+profile: SPOKE_PROFILE  # AWS profile that lists the instances
+regions:
+  - "{{ lookup('env', 'AWS_REGION') }}"  # from .env
+filters:
+  instance-state-name: running
+hostnames:
+  - instance-id  # aws_ssm connects by instance ID
+use_deprecated_tags: false
+
+# Variables set on every host this file finds. Values are Jinja expressions, hence the inner quotes.
+compose:
+  ansible_aws_ssm_profile: "'SPOKE_PROFILE'"  # AWS profile that connects to them
+
+# A host joins each group whose condition is true. EC2 sets platform only on Windows.
+groups:
+  windows: platform | default('') == 'windows'
+  rhel: "'Red Hat' in platform_details"
+
+# One group per value: here, one named after the spoke's profile (for --limit).
+keyed_groups:
+  - key: ansible_aws_ssm_profile
+    separator: ""

@@ -40,6 +40,13 @@ Resources:
               - Effect: Allow
                 Action: [ssm:TerminateSession, ssm:ResumeSession]
                 Resource: !Sub 'arn:${AWS::Partition}:ssm:*:*:session/*'
+        - PolicyName: CentralizedSSMSpokeInventory
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: [ec2:DescribeInstances, ec2:DescribeAvailabilityZones]  # the aws_ec2 inventory plugin calls both
+                Resource: '*'  # Describe actions don't support resource-level permissions
         - PolicyName: CentralizedSSMSpokeTransferBucket
           PolicyDocument:
             Version: '2012-10-17'
