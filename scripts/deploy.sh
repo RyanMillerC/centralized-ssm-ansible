@@ -7,7 +7,7 @@ cd "$(dirname "$0")/.."
 # tr -d '\r' throughout: a Windows-edited .env and Windows aws.exe output end lines with CRLF
 if [ -f .env ]; then set -a; eval "$(tr -d '\r' < .env)"; set +a; fi
 
-for name in AWS_REGION ORG_ID BUCKET_NAME SPOKE_PROFILES CONTROLLER_AMI_ID CONTROLLER_SUBNET_ID CONTROLLER_SG_ID CONTROLLER_KEY_NAME \
+for name in AWS_REGION ORG_ID TRANSFER_BUCKET_NAME SPOKE_PROFILES CONTROLLER_AMI_ID CONTROLLER_SUBNET_ID CONTROLLER_SG_ID CONTROLLER_KEY_NAME \
   CONTROLLER_INSTANCE_TYPE CONTROLLER_NAME TAGS; do
   : "${!name:?set $name (see README.md step 1)}"
 done
@@ -29,7 +29,7 @@ up() {
     --no-fail-on-empty-changeset \
     --parameter-overrides \
       OrgId="$ORG_ID" \
-      BucketName="$BUCKET_NAME" \
+      TransferBucketName="$TRANSFER_BUCKET_NAME" \
       ControllerAmiId="$CONTROLLER_AMI_ID" \
       ControllerSubnetId="$CONTROLLER_SUBNET_ID" \
       ControllerSecurityGroupId="$CONTROLLER_SG_ID" \
@@ -53,7 +53,7 @@ up() {
       --no-fail-on-empty-changeset \
       --parameter-overrides \
         ControllerPrincipalArn="$controller_arn" \
-        BucketName="$BUCKET_NAME" \
+        TransferBucketName="$TRANSFER_BUCKET_NAME" \
       --tags "${stack_tags[@]}"
   done
 
@@ -68,7 +68,7 @@ Next: bootstrap the controller, $controller_id (README step 2).
 Its ~/.ansible/inventory/group_vars/all.yml (README step 4):
 
 ansible_aws_ssm_region: $AWS_REGION
-ansible_aws_ssm_bucket_name: $BUCKET_NAME
+ansible_aws_ssm_bucket_name: $TRANSFER_BUCKET_NAME
 EOF
 }
 
@@ -83,10 +83,10 @@ down() {
   # Only empty it when this stack created it: after a failed up caused by a name clash,
   # the bucket belongs to someone else (and the failed stack still exists).
   bucket_status=$(hub cloudformation describe-stack-resource --stack-name "$HUB_STACK" \
-    --logical-resource-id Bucket --query StackResourceDetail.ResourceStatus --output text 2>/dev/null | tr -d '\r' || true)
+    --logical-resource-id TransferBucket --query StackResourceDetail.ResourceStatus --output text 2>/dev/null | tr -d '\r' || true)
   if [[ $bucket_status == CREATE_COMPLETE || $bucket_status == UPDATE_COMPLETE ]]; then
-    echo "Emptying bucket $BUCKET_NAME"
-    hub s3 rm "s3://$BUCKET_NAME" --recursive
+    echo "Emptying transfer bucket $TRANSFER_BUCKET_NAME"
+    hub s3 rm "s3://$TRANSFER_BUCKET_NAME" --recursive
   fi
 
   echo "Deleting hub stack $HUB_STACK (${HUB_PROFILE:-default profile})"

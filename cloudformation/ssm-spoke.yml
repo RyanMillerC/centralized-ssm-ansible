@@ -5,7 +5,7 @@ Parameters:
   ControllerPrincipalArn:
     Type: String
     Description: The hub stack's ControllerRoleArn output
-  BucketName:
+  TransferBucketName:
     Type: String
     Description: Hub transfer bucket
 
@@ -53,7 +53,7 @@ Resources:
             Statement:
               - Effect: Allow
                 Action: [s3:GetObject, s3:PutObject, s3:DeleteObject]
-                Resource: !Sub 'arn:${AWS::Partition}:s3:::${BucketName}/*'
+                Resource: !Sub 'arn:${AWS::Partition}:s3:::${TransferBucketName}/*'
               - Effect: Allow
                 Action: [s3:ListBucket, s3:GetBucketLocation]
-                Resource: !Sub 'arn:${AWS::Partition}:s3:::${BucketName}'
+                Resource: !Sub 'arn:${AWS::Partition}:s3:::${TransferBucketName}'

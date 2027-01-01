@@ -1,14 +1,14 @@
 # centralized-ssm-ansible
 
 Generate a compliance checklist on Windows and RHEL EC2 instances and copy it back over `aws_ssm`,
-through a central S3 bucket. The checklist step is a stub that writes a random string.
+through a central S3 transfer bucket. The checklist step is a stub that writes a random string.
 
 The repo holds no environment values. The deploy machine reads `.env` (from `env.example`), and the
 controller reads these files, however you choose to manage them:
 
 | File | Holds |
 |---|---|
-| `~/.ansible/inventory/group_vars/all.yml` | region and bucket, written by you |
+| `~/.ansible/inventory/group_vars/all.yml` | region and transfer bucket, written by you |
 | `~/.ansible/accounts.txt` | AWS accounts to target, written by you |
 | `~/.aws/config` | an AWS profile per account, generated |
 | `~/.ansible/inventory/spokes/` | an EC2 inventory file per account, generated |
@@ -23,7 +23,7 @@ Setup commands run through `make`, so install it first (Git Bash on Windows does
 
 ## Steps
 1. On a machine with `make`, the AWS CLI and admin profiles for the hub and each spoke account,
-   deploy the hub stack (bucket, controller role and instance) and one spoke role per account:
+   deploy the hub stack (transfer bucket, controller role and instance) and one spoke role per account:
    ```
    git clone https://github.com/RyanMillerC/centralized-ssm-ansible.git && cd centralized-ssm-ansible
    cp env.example .env   # fill it in
