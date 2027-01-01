@@ -6,6 +6,12 @@ set -euo pipefail
 # STIG gives root umask 0077, which hides the venv and collections from the ansible user.
 umask 022
 
+# Tested together. The patch below fits only this amazon.aws, and a newer one can fail the run.
+ANSIBLE_CORE_VERSION='2.21.7'  # the last series that runs on Python 3.12
+BOTO3_VERSION='1.45.11'
+AMAZON_AWS_VERSION='12.2.0'
+ANSIBLE_WINDOWS_VERSION='3.10.0'
+
 # --- fapolicyd (STIG) ---
 # Its trust filter excludes /usr/share, so git's Perl sample hooks are untrusted and
 # git clone fails copying them. Let only git read its own templates.
@@ -28,7 +34,7 @@ fi
 # so run current ansible-core from a venv instead.
 dnf install -y git make python3.12 vim  # git also applies the amazon.aws patch
 python3.12 -m venv /opt/ansible
-/opt/ansible/bin/pip install ansible-core boto3
+/opt/ansible/bin/pip install "ansible-core==${ANSIBLE_CORE_VERSION}" "boto3==${BOTO3_VERSION}"
 # Not /usr/local/bin: sudo's secure_path leaves it off PATH for `sudo -iu ansible`.
 echo 'PATH=/opt/ansible/bin:$PATH' > /etc/profile.d/ansible.sh
 # amazon.aws: the Windows transfer path (presigned URLs, no S3 rights on instances)
@@ -37,8 +43,8 @@ echo 'PATH=/opt/ansible/bin:$PATH' > /etc/profile.d/ansible.sh
 # only it: galaxy skips collections found anywhere, such as root's ~/.ansible.
 ANSIBLE_COLLECTIONS_PATH=/usr/share/ansible/collections \
   /opt/ansible/bin/ansible-galaxy collection install -p /usr/share/ansible/collections \
-  'amazon.aws:>=12.2.0' \
-  ansible.windows
+  "amazon.aws:${AMAZON_AWS_VERSION}" \
+  "ansible.windows:${ANSIBLE_WINDOWS_VERSION}"
 
 # amazon.aws 12.2.0 uploads each Windows command script to S3 without the bucket's
 # SSE setting, so an SCP that requires AES256 denies every Windows command. Patch it

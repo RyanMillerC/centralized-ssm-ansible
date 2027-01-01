@@ -62,6 +62,10 @@ echo "Building in ${WORK_DIR}..."
 
 # Start from the current AWS config, without the block from the last run
 sed "/^${BLOCK_START}$/,/^${BLOCK_END}$/d" "$AWS_CONFIG" > "${WORK_DIR}/aws.config"
+# If the file doesn't end with a newline, the start line would join the user's last line
+if [[ -n "$(tail -c 1 "${WORK_DIR}/aws.config")" ]] ; then
+    echo >> "${WORK_DIR}/aws.config"
+fi
 echo "$BLOCK_START" >> "${WORK_DIR}/aws.config"
 
 ACCOUNTS=$(tr -d '\r' < "$ACCOUNTS_FILE")

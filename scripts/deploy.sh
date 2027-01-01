@@ -53,7 +53,20 @@ up() {
         ControllerPrincipalArn="$controller_arn" \
         BucketName="$BUCKET_NAME"
   done
-  echo "Done: hub and spoke stacks deployed"
+
+  local controller_id
+  controller_id=$(hub cloudformation describe-stacks \
+    --stack-name "$HUB_STACK" \
+    --query "Stacks[0].Outputs[?OutputKey=='ControllerInstanceId'].OutputValue" \
+    --output text | tr -d '\r')
+  cat << EOF
+Done: hub and spoke stacks deployed
+Next: bootstrap the controller, $controller_id (README step 2).
+Its ~/.ansible/inventory/group_vars/all.yml (README step 4):
+
+ansible_aws_ssm_region: $AWS_REGION
+ansible_aws_ssm_bucket_name: $BUCKET_NAME
+EOF
 }
 
 down() {

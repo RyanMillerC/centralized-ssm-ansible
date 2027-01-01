@@ -15,6 +15,12 @@ controller reads these files, however you choose to manage them:
 
 Setup commands run through `make`, so install it first (Git Bash on Windows doesn't include it).
 
+## Before you start
+- **Controller:** a RHEL 9 AMI, and a subnet and security group that allow SSH in and HTTPS out to
+  AWS, GitHub, PyPI, Ansible Galaxy and the RHEL repos.
+- **Targets:** each instance must already be managed by SSM (agent running, and permissions such as
+  `AmazonSSMManagedInstanceCore`) and reach S3 over HTTPS. The spoke stack doesn't set this up.
+
 ## Steps
 1. On a machine with `make`, the AWS CLI and admin profiles for the hub and each spoke account,
    deploy the hub stack (bucket, controller role and instance) and one spoke role per account:
@@ -24,17 +30,19 @@ Setup commands run through `make`, so install it first (Git Bash on Windows does
    make up
    ```
    To update existing stacks, run `make up` again; no `make down` needed. Changing the controller's
-   AMI, subnet or key pair in `.env` replaces the instance, so bootstrap it again (step 2).
-2. Log in to the controller (stack output `ControllerInstanceId`) and bootstrap it as root.
+   AMI, subnet or key pair in `.env` replaces the instance and everything on it. Keep a copy of the
+   two files you write, then redo steps 2 to 4.
+2. Log in to the controller (`make up` prints its instance ID) and bootstrap it as root.
    This installs git, ansible-core, boto3, the Session Manager plugin and the collections,
    and creates the `ansible` user (no sudo):
    ```
    curl -fsSLo /root/bootstrap-controller.sh https://raw.githubusercontent.com/RyanMillerC/centralized-ssm-ansible/main/scripts/bootstrap-controller.sh && bash /root/bootstrap-controller.sh
    ```
-   Switch to that user and clone the repo:
+   Switch to that user, clone the repo and make the config folders:
    ```
    sudo su -l ansible
    git clone https://github.com/RyanMillerC/centralized-ssm-ansible.git && cd centralized-ssm-ansible
+   mkdir -p ~/.ansible/inventory/group_vars
    ```
 3. In the management account (CloudShell works), list the organization's accounts:
    ```
@@ -42,7 +50,7 @@ Setup commands run through `make`, so install it first (Git Bash on Windows does
    ```
    Delete every account without the spoke role (management, hub...), or its failed login stops the
    run. Save the file on the controller as `~ansible/.ansible/accounts.txt`.
-4. As `ansible`, create `~/.ansible/inventory/group_vars/all.yml` with the values from `.env`:
+4. As `ansible`, create `~/.ansible/inventory/group_vars/all.yml` with the lines `make up` printed:
    ```
    ansible_aws_ssm_region: us-east-1
    ansible_aws_ssm_bucket_name: change-me-transfer-bucket
