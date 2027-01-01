@@ -13,14 +13,15 @@ for name in AWS_REGION ORG_ID TRANSFER_BUCKET_NAME SPOKE_PROFILES CONTROLLER_AMI
 done
 HUB_STACK=centralized-ssm-hub
 SPOKE_STACK=centralized-ssm-spoke
+# Both are comma-separated, so values may hold spaces but not commas
+IFS=, read -ra spoke_profiles <<< "$SPOKE_PROFILES"
+IFS=, read -ra stack_tags <<< "$TAGS"
 
 # aws_as <profile or empty> <aws args...>
 aws_as() { local profile=$1; shift; aws ${profile:+--profile "$profile"} "$@"; }
 hub() { aws_as "${HUB_PROFILE:-}" "$@"; }
 
 up() {
-  local stack_tags=()
-  IFS=, read -ra stack_tags <<< "$TAGS"  # comma-separated, so values may hold spaces but not commas
   echo "Deploying hub stack $HUB_STACK (${HUB_PROFILE:-default profile})"
   hub cloudformation deploy \
     --stack-name "$HUB_STACK" \
@@ -44,7 +45,7 @@ up() {
     --query "Stacks[0].Outputs[?OutputKey=='ControllerRoleArn'].OutputValue" \
     --output text | tr -d '\r')
 
-  for profile in $SPOKE_PROFILES; do
+  for profile in "${spoke_profiles[@]}"; do
     echo "Deploying spoke stack $SPOKE_STACK ($profile)"
     aws_as "$profile" cloudformation deploy \
       --stack-name "$SPOKE_STACK" \
@@ -73,7 +74,7 @@ EOF
 }
 
 down() {
-  for profile in $SPOKE_PROFILES; do
+  for profile in "${spoke_profiles[@]}"; do
     echo "Deleting spoke stack $SPOKE_STACK ($profile)"
     aws_as "$profile" cloudformation delete-stack --stack-name "$SPOKE_STACK"
     aws_as "$profile" cloudformation wait stack-delete-complete --stack-name "$SPOKE_STACK"
