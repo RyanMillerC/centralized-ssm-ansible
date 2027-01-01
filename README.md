@@ -13,7 +13,7 @@ controller reads these files, however you choose to manage them:
 | `~/.aws/config` | an AWS profile per account, generated |
 | `~/.ansible/inventory/spokes/` | an EC2 inventory file per account, generated |
 
-Commands run through `make`, so install it first (Git Bash on Windows doesn't include it).
+Setup commands run through `make`, so install it first (Git Bash on Windows doesn't include it).
 
 ## Steps
 1. On a machine with `make`, the AWS CLI and admin profiles for the hub and each spoke account,
@@ -55,10 +55,12 @@ Commands run through `make`, so install it first (Git Bash on Windows doesn't in
    Running instances are found at run time and grouped into `windows` or `rhel`. RHEL is recognized
    only on AMIs billed through AWS; bring-your-own-subscription hosts are skipped for now.
    RHEL targets need Python 3.9+ and `curl`.
-5. Run it as `ansible`. It writes `fetched/<instance-id>-checklist.txt`:
+5. As `ansible`, run the playbooks from the repo root, where `ansible.cfg` sets the inventory.
+   They write `fetched/<instance-id>-checklist.txt`:
    ```
-   make run-windows   # extra args: make run-windows ARGS="-v --limit spoke_account_a"
-   make run-rhel
+   ansible-playbook playbooks/fetch-windows.yml
+   ansible-playbook playbooks/fetch-rhel.yml
    ```
-   To see which hosts it would target, without connecting: `make run-rhel ARGS=--list-hosts`.
+   Add `--list-hosts` to see which hosts a playbook would target, without connecting, or
+   `--limit spoke_account_a` to run on one account.
 6. Tear down from the step 1 machine with `make down`. Run it after a failed `up` too.

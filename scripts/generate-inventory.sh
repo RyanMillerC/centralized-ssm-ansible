@@ -126,4 +126,4 @@ cp "${WORK_DIR}/aws.config" "$AWS_CONFIG"
 rm -rf "$WORK_DIR"
 
 echo "Done! Spoke accounts written to $AWS_CONFIG and ${SPOKES_DIR}: $ACCOUNT_COUNT"
-echo 'Next: make run-windows or make run-rhel'
+echo 'Next: ansible-playbook playbooks/fetch-windows.yml or playbooks/fetch-rhel.yml'
