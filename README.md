@@ -27,6 +27,7 @@ Setup commands run through `make`, so install it first (Git Bash on Windows does
    ```
    git clone https://github.com/RyanMillerC/centralized-ssm-ansible.git && cd centralized-ssm-ansible
    cp env.example .env   # fill it in
+   export AWS_REGION=us-east-1   # where to deploy; every make up and make down needs it
    make up
    ```
    To update existing stacks, run `make up` again; no `make down` needed. Changing the controller's

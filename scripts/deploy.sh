@@ -1,24 +1,26 @@
 #!/usr/bin/env bash
 # Stand up or tear down the POC stacks: scripts/deploy.sh up|down (or make up / make down)
-# Settings come from the environment or an optional .env (see env.example).
+# Settings come from .env (see env.example), and AWS_REGION from the environment.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+# set -a exports the values, so aws still sees AWS_REGION if it is set in .env
 # tr -d '\r' throughout: a Windows-edited .env and Windows aws.exe output end lines with CRLF
 if [ -f .env ]; then set -a; eval "$(tr -d '\r' < .env)"; set +a; fi
 
-for name in AWS_REGION ORG_ID BUCKET_NAME SPOKE_PROFILES CONTROLLER_AMI_ID CONTROLLER_SUBNET_ID CONTROLLER_SG_ID CONTROLLER_KEY_NAME; do
-  : "${!name:?set $name (see env.example)}"
+for name in AWS_REGION ORG_ID BUCKET_NAME SPOKE_PROFILES CONTROLLER_AMI_ID CONTROLLER_SUBNET_ID CONTROLLER_SG_ID CONTROLLER_KEY_NAME \
+  CONTROLLER_INSTANCE_TYPE CONTROLLER_NAME HUB_TAGS; do
+  : "${!name:?set $name (see README.md step 1)}"
 done
 HUB_STACK=centralized-ssm-hub
 SPOKE_STACK=centralized-ssm-spoke
 
 # aws_as <profile or empty> <aws args...>
-aws_as() { local profile=$1; shift; aws ${profile:+--profile "$profile"} --region "$AWS_REGION" "$@"; }
+aws_as() { local profile=$1; shift; aws ${profile:+--profile "$profile"} "$@"; }
 hub() { aws_as "${HUB_PROFILE:-}" "$@"; }
 
 up() {
-  local hub_tags=()
-  IFS=, read -ra hub_tags <<< "${HUB_TAGS:-}"  # comma-separated, so values may hold spaces but not commas
+  local stack_tags=()
+  IFS=, read -ra stack_tags <<< "$HUB_TAGS"  # comma-separated, so values may hold spaces but not commas
   echo "Deploying hub stack $HUB_STACK (${HUB_PROFILE:-default profile})"
   hub cloudformation deploy \
     --stack-name "$HUB_STACK" \
@@ -32,9 +34,9 @@ up() {
       ControllerSubnetId="$CONTROLLER_SUBNET_ID" \
       ControllerSecurityGroupId="$CONTROLLER_SG_ID" \
       ControllerKeyName="$CONTROLLER_KEY_NAME" \
-      ${CONTROLLER_INSTANCE_TYPE:+ControllerInstanceType="$CONTROLLER_INSTANCE_TYPE"} \
-      ${CONTROLLER_NAME:+ControllerName="$CONTROLLER_NAME"} \
-    ${hub_tags[0]:+--tags "${hub_tags[@]}"}
+      ControllerInstanceType="$CONTROLLER_INSTANCE_TYPE" \
+      ControllerName="$CONTROLLER_NAME" \
+    --tags "${stack_tags[@]}"
 
   local controller_arn
   controller_arn=$(hub cloudformation describe-stacks \
@@ -51,7 +53,8 @@ up() {
       --no-fail-on-empty-changeset \
       --parameter-overrides \
         ControllerPrincipalArn="$controller_arn" \
-        BucketName="$BUCKET_NAME"
+        BucketName="$BUCKET_NAME" \
+      --tags "${stack_tags[@]}"
   done
 
   local controller_id
