@@ -8,7 +8,7 @@ cd "$(dirname "$0")/.."
 if [ -f .env ]; then set -a; eval "$(tr -d '\r' < .env)"; set +a; fi
 
 for name in AWS_REGION ORG_ID BUCKET_NAME SPOKE_PROFILES CONTROLLER_AMI_ID CONTROLLER_SUBNET_ID CONTROLLER_SG_ID CONTROLLER_KEY_NAME \
-  CONTROLLER_INSTANCE_TYPE CONTROLLER_NAME HUB_TAGS; do
+  CONTROLLER_INSTANCE_TYPE CONTROLLER_NAME TAGS; do
   : "${!name:?set $name (see README.md step 1)}"
 done
 HUB_STACK=centralized-ssm-hub
@@ -20,7 +20,7 @@ hub() { aws_as "${HUB_PROFILE:-}" "$@"; }
 
 up() {
   local stack_tags=()
-  IFS=, read -ra stack_tags <<< "$HUB_TAGS"  # comma-separated, so values may hold spaces but not commas
+  IFS=, read -ra stack_tags <<< "$TAGS"  # comma-separated, so values may hold spaces but not commas
   echo "Deploying hub stack $HUB_STACK (${HUB_PROFILE:-default profile})"
   hub cloudformation deploy \
     --stack-name "$HUB_STACK" \
