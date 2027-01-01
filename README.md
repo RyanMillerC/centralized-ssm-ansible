@@ -3,8 +3,16 @@
 Generate a compliance checklist on Windows and RHEL EC2 instances and copy it back over `aws_ssm`,
 through a central S3 bucket. The checklist step is a stub that writes a random string.
 
-All environment values live in two gitignored files: `.env` (from `env.example`) and `accounts.txt`,
-the list of AWS accounts. The controller's AWS profiles and inventory are generated from them.
+The repo holds no environment values. The deploy machine reads `.env` (from `env.example`), and the
+controller reads these files, however you choose to manage them:
+
+| File | Holds |
+|---|---|
+| `~/.ansible/inventory/group_vars/all.yml` | region and bucket, written by you |
+| `~/.ansible/accounts.txt` | AWS accounts to target, written by you |
+| `~/.aws/config` | an AWS profile per account, generated |
+| `~/.ansible/inventory/spokes/` | an EC2 inventory file per account, generated |
+
 Commands run through `make`, so install it first (Git Bash on Windows doesn't include it).
 
 ## Steps
@@ -32,20 +40,24 @@ Commands run through `make`, so install it first (Git Bash on Windows doesn't in
    ```
    aws organizations list-accounts --query "Accounts[?State=='ACTIVE'].[Name,Id]" --output text > accounts.txt
    ```
-   Save it in your private config repo next to `.env`. In `.env`, set `EXCLUDE_ACCOUNTS` to every
-   account without the spoke role. Rerun this when accounts are added.
-4. As `ansible`, set `CONFIG_REPO_URL` in `scripts/setup-config.sh`, then pull both files and generate
-   the AWS profiles and inventory:
+   Delete every account without the spoke role (management, hub...), or its failed login stops the
+   run. Save the file on the controller as `~ansible/.ansible/accounts.txt`.
+4. As `ansible`, create `~/.ansible/inventory/group_vars/all.yml` with the values from `.env`:
    ```
-   make config
+   ansible_aws_ssm_region: us-east-1
+   ansible_aws_ssm_bucket_name: change-me-transfer-bucket
    ```
-   Without a config repo, copy both files into this checkout and run `make inventory`.
+   Then generate the AWS profiles and inventory. Rerun this when either file changes:
+   ```
+   make inventory
+   ```
+   Only a marked block in `~/.aws/config` is replaced; your other profiles stay.
    Running instances are found at run time and grouped into `windows` or `rhel`. RHEL is recognized
    only on AMIs billed through AWS; bring-your-own-subscription hosts are skipped for now.
    RHEL targets need Python 3.9+ and `curl`.
 5. Run it as `ansible`. It writes `fetched/<instance-id>-checklist.txt`:
    ```
-   make run-windows   # loads .env; extra args: make run-windows ARGS="-v --limit spoke_account_a"
+   make run-windows   # extra args: make run-windows ARGS="-v --limit spoke_account_a"
    make run-rhel
    ```
    To see which hosts it would target, without connecting: `make run-rhel ARGS=--list-hosts`.

@@ -1,9 +1,9 @@
-# From templates/spoke.aws_ec2.yml: edit that, not the generated copies in inventory/.
+# From templates/spoke.aws_ec2.yml: edit that, not the generated copies.
 # generate-inventory.sh makes one per spoke, because the plugin takes one AWS profile per file.
 plugin: amazon.aws.aws_ec2
 profile: SPOKE_PROFILE  # AWS profile that lists the instances
 regions:
-  - "{{ lookup('env', 'AWS_REGION') }}"  # from .env
+  - SPOKE_REGION
 filters:
   instance-state-name: running
 hostnames:
